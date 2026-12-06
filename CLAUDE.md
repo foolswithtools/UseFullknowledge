@@ -8,8 +8,12 @@ every other tool. Do not invent a different filing convention.
 
 ## Working in this repo
 
-- Tooling is pure Python with no install step: `python3 tools/kb.py check`,
-  `python3 tools/kb.py build`, `python3 tools/kb.py new <type> "<title>"`.
+- Tooling is pure Python with no build step, but it needs the three
+  dependencies below installed (see "Before you start" in `AGENTS.md`):
+  `python3 tools/kb.py check`, `python3 tools/kb.py build`,
+  `python3 tools/kb.py new <type> "<title>"`.
+- Work on a branch and open a pull request; never push to `main`. Do not commit
+  while `kb.py check` reports errors or cannot run.
 - Tests: `PYTHONPATH=tools python3 -m unittest discover -s tests`. The suite
   is offline; the one live Jev test runs only with `KB_JEV_LIVE=1`.
 - `kb.py advise` (Jev) and `kb.py links` are opt-in and need the network.
