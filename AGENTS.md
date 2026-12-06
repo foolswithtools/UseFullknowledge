@@ -3,6 +3,11 @@
 You are an AI tool filing a document. Read this once, then file. It takes six
 decisions and one shell command.
 
+**Before you start:** work on a branch, never on `main` (`git checkout -b
+kb/<slug>`). The tools need `pyyaml`, `jsonschema` and `markdown-it-py`: on
+Debian `apt install python3-yaml python3-jsonschema python3-markdown-it`,
+elsewhere `pip install` them. If `kb.py` fails to import, install them first.
+
 ## 1. Pick a type
 
 | Type | Use it for | Lives in | Extra fields it needs |
@@ -150,22 +155,26 @@ be valid mermaid, including an illustrative one inside a prompt** — CI parses
 all of them. If you need to show a fenced block inside a fenced block, make the
 outer fence four backticks.
 
-## 5. Check before you finish
+## 5. Check, then open a pull request
 
 ```bash
 python3 tools/kb.py check
 ```
 
-Exit code 0 means you are done. Any error names the file, the field and the fix.
-Warnings do not block anything.
+Exit code 0 means you are done; warnings do not block anything. Any error names
+the file, the field and the fix. **Never commit while `check` reports errors or
+cannot run.** Commit on your branch and open a pull request against `main`;
+never push to `main` directly. CODEOWNERS approve every PR, and CI adds two
+checks that need a committed file: the mermaid parse, and reconciling
+`updated_at` against git history. If you cannot run commands at all, still file
+and open the PR; CI runs the same check and will comment.
 
-If you cannot run commands, file anyway and open a pull request — CI runs the
-same check and will comment. Do not skip filing because you cannot verify.
+## Editing an existing document
 
-The local check covers everything except two things CI adds: the mermaid parse,
-and a full-history reconciliation of `updated_at` against git. Both need a
-committed file, so an uncommitted document is checked slightly less strictly
-than a committed one.
+Edit it in place on a branch; never re-file it under a new id. Then run
+`python3 tools/kb.py update <id>`, which bumps `updated_at` (add `--set
+key=value` to change `title`, `summary`, `tags`, `volatility` or
+`confidence_basis`), set `updated_by` to your tool name, and do step 5.
 
 ## The rules that actually fail CI
 
