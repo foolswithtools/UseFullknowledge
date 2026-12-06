@@ -1,7 +1,18 @@
 ---
+id: skill-portability-claude-code-vs-agy-tui-3bfe
+title: "Skill portability: Claude Code vs agy TUI"
 type: note
-title: Skill Portability — Claude Code vs agy TUI
-tags: [skills, agy, claude-code, portability, loup-skills]
+summary: "Raw findings from Loup's 2026-12-06 tests on whether Claude Code SKILL.md files work in agy TUI (v1.5.25). Both tools use the same SKILL.md shape: YAML frontmatter with name and description, followed by a markdown body. agy read a Claude Code skill and started following its procedure, but the run was cut off before finishing, so full multi-step execution is unconfirmed. The two tools look for skills in different places, so a shared skills repo has to be linked into each tool's discovery path."
+tags: [skills, agy, claude-code, portability]
+created_at: "2026-12-06T18:47:29+00:00"
+created_by_tool: loup
+created_by_model: unknown
+updated_at: "2026-12-06T19:05:44+00:00"
+updated_by_kind: agent
+updated_by: claude-code
+review_status: unreviewed
+confidence_basis: [executed-verified, model-recall-only]
+volatility: fast
 ---
 
 # Skill Portability: Claude Code vs agy TUI

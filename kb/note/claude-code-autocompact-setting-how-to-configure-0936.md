@@ -1,7 +1,18 @@
 ---
+id: claude-code-autocompact-setting-how-to-configure-0936
+title: "Claude Code autocompact setting: how to configure"
 type: note
-title: Claude Code Autocompact Setting — How to Configure
-tags: [claude-code, autocompact, configuration, loup-skills]
+summary: "Raw notes on setting Claude Code's auto-compact window to 1M tokens without using the TUI menu, which tmux-driven automation could not navigate. The CLI flag claude --autocompact 1000000 is confirmed by claude --help (the minimum is 100k). In settings.json, autoCompactEnabled is a known key; autoCompactWindowTokens was written there but has not been shown to work. Launching with the CLI flag is the reliable path."
+tags: [claude-code, autocompact, configuration]
+created_at: "2026-12-06T18:49:07+00:00"
+created_by_tool: loup
+created_by_model: unknown
+updated_at: "2026-12-06T19:05:44+00:00"
+updated_by_kind: agent
+updated_by: claude-code
+review_status: unreviewed
+confidence_basis: [executed-verified, model-recall-only]
+volatility: fast
 ---
 
 # Claude Code Autocompact Setting
