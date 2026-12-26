@@ -7,11 +7,16 @@ tags: [zig, programming-languages, systems-programming]
 created_at: "2026-12-25T08:16:03+00:00"
 created_by_tool: loup
 created_by_model: claude-sonnet-4-20250514
-updated_at: "2026-12-25T08:20:00+00:00"
+updated_at: "2026-12-26T06:09:00+00:00"
 updated_by_kind: agent
 review_status: unreviewed
-confidence_basis: [model-recall-only]
+confidence_basis: [secondary-source-cited]
 volatility: fast
+sources:
+  - https://ziglang.org
+  - https://ziglang.org/download/0.17.0/release-notes.html
+  - https://ziglang.org/download/0.14.0/release-notes.html
+  - https://bun.com/blog/bun-in-rust
 ---
 
 ## Summary
@@ -23,13 +28,12 @@ Research notes on the Zig programming language covering core topics: philosophy,
 ### 1. Language Philosophy
 - Goal: replace C as the primary systems language (not competing with Rust/Go)
 - No hidden control flow, no hidden allocations, no preprocessor/macros
-- Comptime replaces all metaprogramming with normal Zig code at compile time
-- Single binary toolchain: compiler + linker + build system + cross-compiler + C compiler
 
-### 2. Memory Management
-- Explicit, manual, no GC, no borrow checker — allocator passed as parameter to every allocating function
-- Built-in allocators: SafeAllocator (formerly GeneralPurpose, renamed in v0.14), Arena, FixedBuffer, page, pool
-- vs Rust: no ownership model, less safe, more explicit control, choose allocator strategy per use case
+### 2. Memory Management (Allocators)
+- Explicit allocators — no hidden allocations, caller chooses allocator
+- `std.heap.smp_allocator` (general-purpose), `std.heap.page_allocator` (OS page-level)
+- `defer` for cleanup (scope-based resource management)
+- **Allocator history**: v0.14.0 renamed `GeneralPurposeAllocator` to `DebugAllocator`. v0.17.0 introduced `SafeAllocator` as a replacement for the debug allocator, providing safety checks in debug builds.
 
 Example:
 ```zig
@@ -47,16 +51,13 @@ defer allocator.free(buffer);
 Example:
 ```zig
 comptime {
-    const Square = struct { side: u32 };
-    const area = struct {
-        fn compute(s: Square) u32 {
-            return s.side * s.side;
-        }
-    }.compute(.{ .side = 5 });
+    const side: u32 = 5;
+    const area = side * side;
+    @compileLog("area = {}", .{area});
 }
 ```
 
-### 4. Error Handling
+###4. Error Handling
 - Error sets (similar to enums) with `try` propagation and `catch` handling
 - `!T` = error union type, `?T` = optional type
 - No hidden control flow (no exceptions, no stack unwinding)
@@ -65,14 +66,27 @@ comptime {
 Example:
 ```zig
 const FileError = error{NotFound, PermissionDenied};
-fn open(path: []const u8) !File {
-    // returns File or FileError
+
+fn readFile(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
+    var file = try std.fs.cwd().openFile(path, .{});
+    defer file.close();
+    const stat = try file.stat();
+    const content = try allocator.alloc(u8, stat.size);
+    _ = try file.readAll(content);
+    return content;
 }
 ```
 
 ### 5. C Interop
 - **v0.17.0 change**: `@cImport` was removed in 0.17.0. C translation now uses the external `translate-c` package.
-- Previously, `@cImport` parsed C headers directly inline. Now: `const c = @import("translate-c");`
+- To use C interop in Zig 0.17.1, add `translate-c` as a dependency in `build.zig`:
+```zig
+// In build.zig
+const translate_c = b.dependency("translate-c", .{});
+const c_artifact = translate_c.artifact("translate-c");
+exe.root_module.addAnonymousImport("c", c_artifact);
+```
+- Then in Zig code: `const c = @import("c");`
 - `zig cc hello.c` — Zig as drop-in C compiler (embeds Clang)
 - Many projects use Zig just as portable gcc/clang replacement
 
@@ -85,12 +99,12 @@ fn open(path: []const u8) !File {
 ### 7. Ecosystem
 - Major projects: Bun (JS runtime, announced Rust rewrite), Ghostty (terminal), TigerBeetle (distributed DB)
 - Package manager: Zon (since v0.11). Less mature than cargo
-- Maturity: pre-1.0 (v0.17.1), async I/O still evolving (std.Io landed late2025)
+- Maturity: pre-1.0 (v0.17.1), async I/O still evolving (std.Io landed late 2025)
 - Small ecosystem, documentation gaps, no traits/interfaces
 - Strong for: CLI tools, embedded, C/C++ maintenance, cross-compilation
 
 ## Learning Priority Order
-1. Philosophy + syntax → 2. Memory (allocators) → 3. Comptime → 4. Error handling → 5. C interop → 6. Build system → 7. Ecosystem
+1. Philosophy + syntax -> 2. Memory (allocators) -> 3. Comptime -> 4. Error handling -> 5. C interop -> 6. Build system ->7. Ecosystem
 
 ## Open questions
 - How does translate-c handle complex C macros compared to the old @cImport?
@@ -99,5 +113,5 @@ fn open(path: []const u8) !File {
 ## Sources
 - [ziglang.org](https://ziglang.org) — official site, documentation
 - [Zig 0.17.0 Release Notes](https://ziglang.org/download/0.17.0/release-notes.html) — @cImport removal, allocator changes
-- [Zig 0.14.0 Release Notes](https://ziglang.org/download/0.14.0/release-notes.html) — GeneralPurpose → SafeAllocator rename
+- [Zig 0.14.0 Release Notes](https://ziglang.org/download/0.14.0/release-notes.html) — GeneralPurpose -> DebugAllocator rename
 - [Bun.com blog](https://bun.com/blog/bun-in-rust) — Bun Rust rewrite announcement
