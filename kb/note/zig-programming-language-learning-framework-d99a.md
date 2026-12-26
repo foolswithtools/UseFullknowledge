@@ -53,7 +53,7 @@ Example:
 comptime {
     const side: u32 = 5;
     const area = side * side;
-    @compileLog("area = {}", .{area});
+    if (area != 25) @compileError("unexpected area");
 }
 ```
 
@@ -65,21 +65,23 @@ comptime {
 
 Example:
 ```zig
-const FileError = error{NotFound, PermissionDenied};
-
-fn readFile(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
-    var file = try std.fs.cwd().openFile(path, .{});
-    defer file.close();
-    const stat = try file.stat();
-    const content = try allocator.alloc(u8, stat.size);
-    _ = try file.readAll(content);
-    return content;
+fn readFile(io: std.Io, allocator: std.mem.Allocator, path: []const u8) ![]u8 {
+    return std.Io.Dir.cwd().readFileAlloc(io, path, allocator, .limited(1024 * 1024));
 }
 ```
 
 ### 5. C Interop
 - **v0.17.0 change**: `@cImport` was removed in 0.17.0. C translation now uses the external `translate-c` package.
-- To use C interop in Zig 0.17.1, add `translate-c` as a dependency in `build.zig`, then use `b.dependency("translate-c", .{ ... })` and the C source file, then add `translator.mod` to the executable's imports under the name "c". Follow the pattern from the [0.17.0 release notes](https://ziglang.org/download/0.17.0/release-notes.html).
+- To use C interop in Zig 0.17.1:
+```zig
+// In build.zig
+const translate_c = b.dependency("translate-c", .{});
+const Translator = @import("translate_c");  // note underscore
+const translator = Translator.init(translate_c, .{ ... });
+const c_mod = translator.mod;
+exe.root_module.addAnonymousImport("c", c_mod);
+```
+  Only then can you use `const c = @import("c");` in Zig code. Follow the [0.17.0 release notes](https://ziglang.org/download/0.17.0/release-notes.html).
 - Then in Zig code: `const c = @import("c");`
 - `zig cc hello.c` — Zig as drop-in C compiler (embeds Clang)
 - Many projects use Zig just as portable gcc/clang replacement
