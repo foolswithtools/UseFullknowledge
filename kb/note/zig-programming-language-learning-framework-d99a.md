@@ -57,7 +57,7 @@ comptime {
 }
 ```
 
-###4. Error Handling
+### 4. Error Handling
 - Error sets (similar to enums) with `try` propagation and `catch` handling
 - `!T` = error union type, `?T` = optional type
 - No hidden control flow (no exceptions, no stack unwinding)
@@ -79,13 +79,7 @@ fn readFile(allocator: std.mem.Allocator, path: []const u8) ![]u8 {
 
 ### 5. C Interop
 - **v0.17.0 change**: `@cImport` was removed in 0.17.0. C translation now uses the external `translate-c` package.
-- To use C interop in Zig 0.17.1, add `translate-c` as a dependency in `build.zig`:
-```zig
-// In build.zig
-const translate_c = b.dependency("translate-c", .{});
-const c_artifact = translate_c.artifact("translate-c");
-exe.root_module.addAnonymousImport("c", c_artifact);
-```
+- To use C interop in Zig 0.17.1, add `translate-c` as a dependency in `build.zig`, then use `b.dependency("translate-c", .{ ... })` and the C source file, then add `translator.mod` to the executable's imports under the name "c". Follow the pattern from the [0.17.0 release notes](https://ziglang.org/download/0.17.0/release-notes.html).
 - Then in Zig code: `const c = @import("c");`
 - `zig cc hello.c` — Zig as drop-in C compiler (embeds Clang)
 - Many projects use Zig just as portable gcc/clang replacement
