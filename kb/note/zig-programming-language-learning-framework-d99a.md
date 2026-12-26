@@ -1,24 +1,31 @@
 ---
 id: zig-programming-language-learning-framework-d99a
-title: "Zig Programming Language Learning Framework"
+title: Zig Programming Language Learning Framework
 type: note
-summary: "Research notes on Zig's core features: comptime, explicit allocators, error sets, C interop, build system, and ecosystem. Covers v0.17.1 changes including @cImport removal and SafeAllocator."
-tags: [zig, programming-languages, systems-programming]
-created_at: "2026-12-25T08:16:03+00:00"
+summary: 'Research notes on Zig''s core features: comptime, explicit allocators, error
+  sets, C interop, build system, and ecosystem. Covers v0.17.1 changes including @cImport
+  removal and SafeAllocator.'
+tags:
+- zig
+- programming-languages
+- systems-programming
+created_at: '2026-12-25T08:16:03+00:00'
 created_by_tool: loup
 created_by_model: claude-sonnet-4-20250514
-updated_at: "2026-12-26T06:09:00+00:00"
+updated_at: '2026-12-26T16:32:15+00:00'
+updated_by: claude-code
 updated_by_kind: agent
 review_status: unreviewed
-confidence_basis: [secondary-source-cited]
+confidence_basis:
+- secondary-source-cited
 volatility: fast
 sources:
-  - https://ziglang.org
-  - https://ziglang.org/download/0.17.0/release-notes.html
-  - https://ziglang.org/download/0.14.0/release-notes.html
-  - https://bun.com/blog/bun-in-rust
+- https://ziglang.org
+- https://ziglang.org/download/0.17.0/release-notes.html
+- https://ziglang.org/download/0.16.0/release-notes.html
+- https://ziglang.org/download/0.14.0/release-notes.html
+- https://bun.com/blog/bun-in-rust
 ---
-
 ## Summary
 
 Research notes on the Zig programming language covering core topics: philosophy, memory management, comptime, error handling, C interop, build system, ecosystem. Zig is a modern C replacement with novel contributions: comptime (one language for runtime + compile-time), explicit allocator model (no hidden allocations), and C interop via translate-c.
@@ -61,7 +68,7 @@ comptime {
 - Error sets (similar to enums) with `try` propagation and `catch` handling
 - `!T` = error union type, `?T` = optional type
 - No hidden control flow (no exceptions, no stack unwinding)
-- vs Rust Result: less extensible but zero-allocation, fits C universe
+- vs Rust `Result`: neither needs heap allocation. A Zig error is only a code and can't carry extra data, while a Rust error can be any type
 
 Example:
 ```zig
@@ -73,6 +80,9 @@ fn readFile(io: std.Io, allocator: std.mem.Allocator, path: []const u8) ![]u8 {
 ### 5. C Interop
 - **v0.17.0 change**: `@cImport` was removed in 0.17.0. C translation now uses the external `translate-c` package.
 - To use C interop in Zig 0.17.1:
+```sh
+zig fetch --save git+https://codeberg.org/ziglang/translate-c#zig-0.17.x
+```
 ```zig
 // build.zig
 const Translator = @import("translate_c").Translator; // top of the file
@@ -86,6 +96,8 @@ const translator: Translator = .init(translate_c, .{
 });
 exe.root_module.addImport("c", translator.mod);
 ```
+In your Zig code, import it with `const c = @import("c");`. The name `"c"` is the one passed to `addImport`.
+
   Follow the [0.17.0 release notes](https://ziglang.org/download/0.17.0/release-notes.html).
 - `zig cc hello.c` — Zig as drop-in C compiler (embeds Clang)
 - Many projects use Zig just as portable gcc/clang replacement
@@ -97,9 +109,9 @@ exe.root_module.addImport("c", translator.mod);
 - `zig build-exe main.zig -target x86_64-windows-gnu` — no separate toolchain needed
 
 ### 7. Ecosystem
-- Major projects: Bun (JS runtime, announced Rust rewrite), Ghostty (terminal), TigerBeetle (distributed DB)
-- Package manager: Zon (since v0.11). Less mature than cargo
-- Maturity: pre-1.0 (v0.17.1), async I/O still evolving (std.Io landed late 2025)
+- Major projects: Ghostty (terminal), TigerBeetle (distributed DB). Bun (JS runtime) was written in Zig through v1.3.14 and moved to Rust in v1.4
+- Package manager: built into `zig` (`zig fetch`, `zig build`). Dependencies are listed in `build.zig.zon`; ZON is that file's data format, not the package manager. Less mature than cargo
+- Maturity: pre-1.0 (v0.17.1), async I/O still evolving (`std.Io` arrived in v0.16.0; its event-based backends were still experimental there)
 - Small ecosystem, documentation gaps, no traits/interfaces
 - Strong for: CLI tools, embedded, C/C++ maintenance, cross-compilation
 
@@ -113,5 +125,6 @@ exe.root_module.addImport("c", translator.mod);
 ## Sources
 - [ziglang.org](https://ziglang.org) — official site, documentation
 - [Zig 0.17.0 Release Notes](https://ziglang.org/download/0.17.0/release-notes.html) — @cImport removal, allocator changes
+- [Zig 0.16.0 Release Notes](https://ziglang.org/download/0.16.0/release-notes.html) — std.Io
 - [Zig 0.14.0 Release Notes](https://ziglang.org/download/0.14.0/release-notes.html) — GeneralPurpose -> DebugAllocator rename
 - [Bun.com blog](https://bun.com/blog/bun-in-rust) — Bun Rust rewrite announcement
