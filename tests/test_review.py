@@ -62,6 +62,13 @@ class TestReviewCommand(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(validate(parse(self.doc_path.read_text()).data), [])
 
+    def test_review_without_now_passes_the_schema(self):
+        """The default timestamp had microseconds, which the schema rejects."""
+        rc, _ = self._review("--status", "reviewed", "--reviewer", "chris",
+                             "--kind", "human")
+        self.assertEqual(rc, 0)
+        self.assertEqual(validate(parse(self.doc_path.read_text()).data), [])
+
     def test_agent_review_is_recorded_as_an_agent(self):
         rc, _ = self._review("--status", "reviewed", "--reviewer", "gpt-5",
                              "--kind", "agent", "--now", NOW)

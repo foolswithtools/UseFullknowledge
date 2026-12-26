@@ -15,6 +15,7 @@ from contextlib import redirect_stdout
 
 from kbtool.cli import main
 from kbtool.frontmatter import parse
+from kbtool.schema import validate
 
 
 def _make_repo(root):
@@ -109,6 +110,14 @@ class TestUpdateCommand(unittest.TestCase):
         self.assertEqual(rc, 0)
         doc = parse(self.doc_path.read_text())
         self.assertEqual(doc.data["updated_at"], "2026-08-19T14:00:00+00:00")
+
+    def test_update_without_now_passes_the_schema(self):
+        """The default timestamp had microseconds, which the schema rejects."""
+        rc = main(["--root", self.root, "update",
+                    "kafka-partition-rebalancing-7f3a",
+                    "--set", "volatility=slow"])
+        self.assertEqual(rc, 0)
+        self.assertEqual(validate(parse(self.doc_path.read_text()).data), [])
 
     def test_update_nonexistent_document_returns_error(self):
         """`kb update nonexistent-id` returns 1 and prints an error."""
