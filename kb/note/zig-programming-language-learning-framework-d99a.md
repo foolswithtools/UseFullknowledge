@@ -12,10 +12,10 @@ tags:
 created_at: '2026-12-25T08:16:03+00:00'
 created_by_tool: loup
 created_by_model: claude-sonnet-4-20250514
-updated_at: '2026-12-26T16:32:15+00:00'
+updated_at: '2026-12-26T18:02:39+00:00'
 updated_by: claude-code
-updated_by_kind: agent
-review_status: unreviewed
+updated_by_kind: human
+review_status: verified
 confidence_basis:
 - secondary-source-cited
 volatility: fast
@@ -25,6 +25,9 @@ sources:
 - https://ziglang.org/download/0.16.0/release-notes.html
 - https://ziglang.org/download/0.14.0/release-notes.html
 - https://bun.com/blog/bun-in-rust
+review_reviewer: clostaunau
+review_reviewer_kind: human
+review_reviewed_at: '2026-12-26T18:02:39+00:00'
 ---
 ## Summary
 
