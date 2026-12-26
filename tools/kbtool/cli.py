@@ -204,7 +204,7 @@ def cmd_update(args):
     else:
         doc.data["updated_at"] = datetime.datetime.now(
             datetime.timezone.utc
-        ).isoformat()
+        ).isoformat(timespec="seconds")
 
     # Write back
     doc_path.write_text(dump(doc))
@@ -246,7 +246,7 @@ def cmd_review(args):
         print(f"Error: give the full id to record a review: {doc_path.stem}")
         return 1
 
-    now = args.now or datetime.datetime.now(datetime.timezone.utc).isoformat()
+    now = args.now or datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     doc = parse(doc_path.read_text())
     doc.data["review_status"] = args.status
     doc.data["review_reviewer"] = args.reviewer
