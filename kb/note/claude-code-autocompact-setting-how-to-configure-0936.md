@@ -1,20 +1,31 @@
 ---
 id: claude-code-autocompact-setting-how-to-configure-0936
-title: "Claude Code autocompact setting: how to configure"
+title: 'Claude Code autocompact setting: how to configure'
 type: note
-summary: "Raw notes on setting Claude Code's auto-compact window to 1M tokens without using the TUI menu, which tmux-driven automation could not navigate. The CLI flag claude --autocompact 1000000 is confirmed by claude --help (the minimum is 100k). In settings.json, autoCompactEnabled is a known key; autoCompactWindowTokens was written there but has not been shown to work. Launching with the CLI flag is the reliable path."
-tags: [claude-code, autocompact, configuration]
-created_at: "2026-12-06T18:49:07+00:00"
+summary: Raw notes on setting Claude Code's auto-compact window without using the
+  TUI menu, which tmux-driven automation could not navigate. In settings.json the
+  key is autoCompactWindow, a number of at least 100000 that applies to every model
+  and is capped at the model's context window. claude --autocompact overrides it for
+  one launch, and CLAUDE_CODE_AUTO_COMPACT_WINDOW overrides both. An earlier version
+  used autoCompactWindowTokens, which is not a real key.
+tags:
+- claude-code
+- autocompact
+- configuration
+created_at: '2026-12-06T18:49:07+00:00'
 created_by_tool: loup
 created_by_model: unknown
-updated_at: "2026-12-06T19:05:44+00:00"
+updated_at: '2026-12-27T17:55:54+00:00'
 updated_by_kind: agent
 updated_by: claude-code
 review_status: unreviewed
-confidence_basis: [executed-verified, model-recall-only]
+confidence_basis:
+- executed-verified
+- primary-source-cited
 volatility: fast
+sources:
+- https://code.claude.com/docs/en/model-config#set-the-auto-compact-window
 ---
-
 # Claude Code Autocompact Setting
 
 ## Context
@@ -26,28 +37,39 @@ Previous attempts to set "Keep 1M" autocompact via the TUI menu failed because h
 ### settings.json Path
 `/home/loup/.claude/settings.json`
 
-### Two Settings Applied
+### The settings.json keys
 
-1. **`autoCompactEnabled: true`** — enables autocompact globally (confirmed valid settings.json key)
-2. **`autoCompactWindowTokens: 1000000`** — attempts to set the window size to 1M tokens (unverified — may not be a recognized settings.json key)
-
-### CLI Flag (Guaranteed Approach)
-
-The guaranteed approach is the CLI flag:
+```json
+{
+  "autoCompactEnabled": true,
+  "autoCompactWindow": 1000000
+}
 ```
-claude --autocompact 1000000
-```
-This sets the auto-compact window to 1M tokens. Minimum is 100k. Options: `auto`, or a token count.
+
+- **`autoCompactEnabled`** turns auto-compact on.
+- **`autoCompactWindow`** sets the window for every model. It is a number of tokens, at least `100000`, and Claude Code caps it at the model's context window.
+
+### What overrides what
+
+From strongest to weakest:
+
+1. **`CLAUDE_CODE_AUTO_COMPACT_WINDOW`**, an environment variable, overrides both the flag and the setting.
+2. **`claude --autocompact 1000000`** overrides the setting for one launch and saves nothing. It takes `auto` or a size of at least 100k.
+3. **A window saved with `/autocompact`** applies to one model. It beats `autoCompactWindow` in the same file for that model.
+4. **`autoCompactWindow`** in settings.json.
 
 ### Lesson
 
-- **settings.json editing is more reliable than TUI menu navigation** when hands_tmux_send can't send arrow keys reliably
-- **`autoCompactEnabled` is a valid settings.json key** — confirmed by its presence in the settings schema
-- **`autoCompactWindowTokens` may NOT be a valid settings.json key** — it's primarily a CLI flag (`--autocompact`). If it doesn't take effect, use the CLI flag when launching Claude Code TUI sessions
-- **Future TUI sessions should be launched with**: `claude --autocompact 1000000` to guarantee the 1M window
+- **Editing settings.json is more reliable than TUI menu navigation** when hands_tmux_send can't send arrow keys reliably.
+- **The flag is not the only reliable way.** `autoCompactWindow` works for every launch, unless something above it in the list overrides it.
+
+## Correction
+
+An earlier version of this note wrote `autoCompactWindowTokens: 1000000` to settings.json and concluded that only the flag was reliable. That key does not exist: it appears nowhere in the Claude Code 2.1.358 binary, while `autoCompactWindow` does.
 
 ## Source
 
+- [Claude Code docs: set the auto-compact window](https://code.claude.com/docs/en/model-config#set-the-auto-compact-window)
 - `claude --help` output (2026-12-06)
 - `/home/loup/.claude/settings.json` (edited 2026-12-06)
 - Previous failed attempts: hands_tmux_send arrow-key limitation (2026-11-29)
