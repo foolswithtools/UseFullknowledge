@@ -1,30 +1,45 @@
 ---
 id: hubspot-crm-api-auth-and-data-pull-3f7a
-title: "HubSpot CRM API: Authentication and Contact Data Pull"
+title: 'HubSpot CRM API: Authentication and Contact Data Pull'
 type: explainer
-summary: "How to authenticate to HubSpot's CRM API for read-only access to your own account (a service key or a legacy private app token, sent as a Bearer token; account API keys stopped working in 2022), list contacts with chosen properties and cursor pagination, filter by creation date with the Search API, and read 401, 403 and 429 errors. HubSpot now date-versions its APIs (e.g. /crm/objects/2026-09/...); the older /crm/v3/ paths still work."
-tags: [hubspot, crm, api, authentication, lead-management]
-created_at: "2026-09-06T22:08:00+00:00"
+summary: How to authenticate to HubSpot's CRM API for read-only access to your own
+  account (a service key, sent as a Bearer token; legacy private apps can no longer
+  be created, and account API keys stopped working in 2022), list contacts with chosen
+  properties and cursor pagination, filter by creation date with the Search API, and
+  read 401, 403 and 429 errors. HubSpot now date-versions its APIs (e.g. /crm/objects/2026-09/...);
+  the older /crm/v3/ paths still work but become unsupported in September 2027.
+tags:
+- hubspot
+- crm
+- api
+- authentication
+- lead-management
+created_at: '2026-09-06T22:08:00+00:00'
 created_by_tool: loup
 created_by_model: claude-sonnet-4-6
-updated_at: "2026-10-05T00:11:34+00:00"
+updated_at: '2026-12-27T18:17:36+00:00'
 updated_by_kind: agent
 updated_by: claude-code
-review_status: unreviewed
-confidence_basis: [primary-source-cited]
+review_status: reviewed
+confidence_basis:
+- primary-source-cited
 volatility: fast
 sources:
-  - https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys
-  - https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview
-  - https://developers.hubspot.com/docs/apps/legacy-apps/authentication/scopes
-  - https://developers.hubspot.com/docs/developer-tooling/platform/versioning
-  - https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
-  - https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
-  - https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines
-  - https://developers.hubspot.com/changelog/upcoming-api-key-sunset
-  - https://knowledge.hubspot.com/properties/understand-traffic-source-properties
+- https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys
+- https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview
+- https://developers.hubspot.com/docs/apps/legacy-apps/authentication/scopes
+- https://developers.hubspot.com/docs/developer-tooling/platform/versioning
+- https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
+- https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
+- https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines
+- https://developers.hubspot.com/changelog/upcoming-api-key-sunset
+- https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset
+- https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when
+- https://knowledge.hubspot.com/properties/understand-traffic-source-properties
+review_reviewer: claude
+review_reviewer_kind: agent
+review_reviewed_at: '2026-12-27T18:17:36+00:00'
 ---
-
 > **Correction notice (2026-10-04).** Rewritten after an audit against HubSpot's current documentation.
 > The earlier version said a valid token is "alphanumeric, no dashes" and that a dashed token is an API
 > key to replace; current tokens look like `pat-na1-xxxxxxxx-xxxx-...` and do contain dashes, so that
@@ -36,8 +51,8 @@ sources:
 
 ## Summary
 
-To read contacts from your own HubSpot account, create a **service key** (or a legacy private app) with
-the `crm.objects.contacts.read` scope and send its token as `Authorization: Bearer <token>`. List
+To read contacts from your own HubSpot account, create a **service key** with the
+`crm.objects.contacts.read` scope and send it as `Authorization: Bearer <token>`. List
 contacts with `GET /crm/objects/2026-09/contacts`, up to 100 per page, following the `paging.next.after`
 cursor. To pull contacts created in a date range, use the Search API instead of downloading everything.
 
@@ -53,15 +68,17 @@ right scope (403), and hitting rate limits while paginating the whole database.
 
 For read-only access to a single HubSpot account you own, HubSpot offers:
 
-- **Service keys** (newest). In HubSpot, go to Development → Keys → Service keys → Create service key,
+- **Service keys**, the one to use for anything new. In HubSpot, go to Development → Keys → Service keys → Create service key,
   then add scopes. They are meant for querying the REST APIs directly, are restricted with object scopes
-  such as `crm.objects.contacts.read`, and can be rotated
+  such as `crm.objects.contacts.read`, and can be rotated. They cannot authenticate webhooks
   ([service keys](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys)).
-- **Legacy private apps**, still supported: Development → Legacy apps → Create legacy app → Private
-  ([legacy private apps](https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview)).
+- **Legacy private apps**, existing ones only. New ones can't be created since October 26, 2026
+  (September 28 for accounts created on or after that date)
+  ([changelog](https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset)). Existing apps still work, but must migrate by
+  September 2027 ([changelog](https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when)).
 - **OAuth** with a public app, for software used across many HubSpot accounts (out of scope here).
 
-Either token is sent the same way:
+A service key and an existing private app's token are sent the same way:
 
 ```
 Authorization: Bearer pat-na1-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
@@ -83,10 +100,14 @@ Don't add write scopes unless you need to create or update records.
 ### API versions
 
 HubSpot replaced `v1`/`v3`-style versions with date-based ones, such as `/crm/objects/2026-09/contacts`.
-All the older semantically versioned APIs "are still supported and available at their previous URLs", so
-`/crm/v3/objects/contacts` keeps working
-([versioning](https://developers.hubspot.com/docs/developer-tooling/platform/versioning)). Check the API
-reference for the current date version.
+Each date version is supported for 18 months after its release
+([versioning](https://developers.hubspot.com/docs/developer-tooling/platform/versioning)), so plan to move
+to a newer one. Check the API reference for the current date version.
+
+The older numbered paths, such as `/crm/v3/objects/contacts`, still work, but their support is ending: v4
+on March 30, 2027, and v1 to v3 in September 2027. After that HubSpot makes no more bug or security fixes
+to them. It says to move straight to a date version, not through v3 or v4
+([changelog](https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when)).
 
 ### List contacts
 
@@ -179,7 +200,8 @@ narrower date ranges.
 ## What this is not
 
 This is not a guide to OAuth for apps installed in many HubSpot accounts, or to webhooks. For real-time
-lead notifications, use webhooks instead of polling.
+lead notifications, use webhooks instead of polling; a service key can't authenticate those, so you would
+need an app.
 
 ## References
 
@@ -191,4 +213,6 @@ lead notifications, use webhooks instead of polling.
 - CRM search: https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
 - Usage guidelines (rate limits): https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines
 - API key sunset: https://developers.hubspot.com/changelog/upcoming-api-key-sunset
+- End of legacy private app creation: https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset
+- End of support for v1-v4 APIs and legacy apps: https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when
 - Traffic source properties: https://knowledge.hubspot.com/properties/understand-traffic-source-properties

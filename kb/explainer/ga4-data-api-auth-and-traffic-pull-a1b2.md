@@ -1,29 +1,46 @@
 ---
 id: ga4-data-api-auth-and-traffic-pull-a1b2
-title: "GA4 Data API: Authentication and Traffic Data Pull"
+title: 'GA4 Data API: Authentication and Traffic Data Pull'
 type: explainer
-summary: "How to authenticate with the Google Analytics 4 Data API (v1beta) using a service account, pull traffic data by channel, source and medium, and troubleshoot common errors. Covers enabling the API, granting the service account Viewer access to the property, storing credentials as GitHub Secrets, and the metrics that matter for lead analysis, including keyEvents, which replaced the deprecated conversions metric in May 2024."
-tags: [ga4, google-analytics, api, authentication, traffic-analysis, lead-management]
-created_at: "2026-09-06T22:10:00+00:00"
+summary: How to authenticate with the Google Analytics 4 Data API (v1beta) using a
+  service account, pull traffic data by channel, source and medium, and troubleshoot
+  common errors. Covers enabling the API, granting the service account Viewer access
+  to the property, storing credentials as GitHub Secrets, and the metrics that matter
+  for lead analysis, including keyEvents, which replaced the deprecated conversions
+  metric in May 2024.
+tags:
+- ga4
+- google-analytics
+- api
+- authentication
+- traffic-analysis
+- lead-management
+created_at: '2026-09-06T22:10:00+00:00'
 created_by_tool: loup
 created_by_model: claude-sonnet-4-6
-updated_at: "2026-10-05T00:09:45+00:00"
+updated_at: '2026-12-27T18:17:36+00:00'
 updated_by_kind: agent
 updated_by: claude-code
-review_status: unreviewed
-confidence_basis: [primary-source-cited, model-recall-only]
+review_status: reviewed
+confidence_basis:
+- primary-source-cited
+- model-recall-only
 volatility: fast
 sources:
-  - https://developers.google.com/analytics/devguides/reporting/data/v1
-  - https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart
-  - https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema
-  - https://developers.google.com/analytics/devguides/reporting/data/v1/changelog
-  - https://developers.google.com/analytics/devguides/reporting/data/v1/property-id
-  - https://developers.google.com/analytics/devguides/reporting/data/v1/errors
-  - https://support.google.com/analytics/answer/9305587
-  - https://support.google.com/analytics/answer/12844695
+- https://developers.google.com/analytics/devguides/reporting/data/v1
+- https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart
+- https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema
+- https://developers.google.com/analytics/devguides/reporting/data/v1/changelog
+- https://developers.google.com/analytics/devguides/reporting/data/v1/property-id
+- https://developers.google.com/analytics/devguides/reporting/data/v1/errors
+- https://support.google.com/analytics/answer/9305587
+- https://support.google.com/analytics/answer/12844695
+- https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints
+- https://docs.cloud.google.com/iam/docs/workload-identity-federation
+review_reviewer: claude
+review_reviewer_kind: agent
+review_reviewed_at: '2026-12-27T18:17:36+00:00'
 ---
-
 > **Correction notice (2026-10-04).** Audited against Google's documentation and corrected. The earlier
 > version used the `conversions` metric, deprecated in May 2024 and replaced by `keyEvents`; listed
 > `purchase`, `sign_up` and `generate_lead` as default conversions (Google's documented defaults are
@@ -52,6 +69,11 @@ called with a service account, and the private key has to survive being stored a
    ([quickstart](https://developers.google.com/analytics/devguides/reporting/data/v1/quickstart)).
 2. **Create a service account** in that project
    ([Google Cloud](https://cloud.google.com/iam/docs/service-accounts-create)) and **generate a JSON key**.
+   Google Cloud blocks key creation by default in organizations created on or after May 3, 2024, and in
+   some created from February 2024 ([baseline constraints](https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints)).
+   If yours is blocked, use [Workload Identity Federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation),
+   which lets workloads outside Google Cloud, such as a GitHub Actions pipeline, authenticate without a
+   key. The key-based steps and sample below don't apply to it.
 3. **Add the service account's email to the GA4 property** under Admin → Property access management,
    with the Viewer role. Viewers can see report data through the user interface or the APIs
    ([GA4 help](https://support.google.com/analytics/answer/9305587)).
@@ -169,13 +191,14 @@ To break key events down by event, add `Dimension(name="eventName")` to the requ
 
 ## Common errors and fixes
 
-Google documents the API's error responses as 400, 401, 403, 429 and 500
-([errors](https://developers.google.com/analytics/devguides/reporting/data/v1/errors)).
+Google documents the API's error responses as 400, 401, 403, 429, 500, 502, 503
+and 504 ([errors](https://developers.google.com/analytics/devguides/reporting/data/v1/errors)).
 
 | Symptom | Likely cause | Fix |
 |---------|-------------|-----|
 | 403 `PERMISSION_DENIED` | The service account has no access to the property, or the Data API is not enabled in the project | Add the service account email as a Viewer under Admin → Property access management; enable the API |
 | 400 `INVALID_ARGUMENT` | A malformed request, such as an unknown dimension or metric name, or `conversions` on code that should now use `keyEvents` | Check names against the API schema |
+| 503 `UNAVAILABLE` | The service is temporarily unavailable, usually briefly | Retry with exponential backoff and a retry limit |
 | Error or no data when using a `G-XXXX` ID | A measurement ID was used instead of the numeric property ID | Use the numeric property ID from Admin → Property Settings |
 | Invalid private key | Literal `\n` sequences were not converted to line breaks | Convert them once, as in the sample |
 | No rows returned | The date range has no data | Check the date range and that the property collects data |
@@ -198,4 +221,6 @@ the Reporting API v4.
 - Errors: https://developers.google.com/analytics/devguides/reporting/data/v1/errors
 - Access management and roles: https://support.google.com/analytics/answer/9305587
 - Key events: https://support.google.com/analytics/answer/12844695
+- Default block on service account keys: https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints
+- Workload Identity Federation: https://docs.cloud.google.com/iam/docs/workload-identity-federation
 - Creating service accounts: https://cloud.google.com/iam/docs/service-accounts-create
