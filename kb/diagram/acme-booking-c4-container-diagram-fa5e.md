@@ -1,23 +1,29 @@
 ---
 id: acme-booking-c4-container-diagram-fa5e
-title: "Acme Booking C4 container diagram"
+title: Acme Booking C4 container diagram
 type: diagram
-summary: "C4 level 2 container diagram for the Acme Booking platform: the web app, booking API, worker and datastores, and the external payment and email providers they depend on."
-tags: [c4, architecture, acme-booking]
+summary: 'C4 level 2 container diagram for the Acme Booking platform: the web app,
+  booking API, worker and datastores, and the external payment and email providers
+  they depend on.'
+tags:
+- c4
+- architecture
+- acme-booking
 diagram_notation: mermaid
 diagram_kind: c4
 c4_level: container
 subject_system: acme-booking
-created_at: "2026-08-14T14:21:37+00:00"
+created_at: '2026-08-14T14:21:37+00:00'
 created_by_tool: claude-code
 created_by_model: claude-opus-5
-updated_at: "2026-09-09T17:39:20+00:00"
+updated_at: '2026-12-27T18:21:45+00:00'
+updated_by: claude-code
 updated_by_kind: agent
 review_status: unreviewed
-confidence_basis: [synthetic-example]
+confidence_basis:
+- synthetic-example
 volatility: slow
 ---
-
 ## Summary
 
 The containers that make up the Acme Booking platform, the technology each one
@@ -41,7 +47,7 @@ C4Container
         Container(worker, "Settlement Worker", "Python 3.12, Celery", "Captures payments and emits confirmations after checkout")
         ContainerDb(db, "Reservations Database", "PostgreSQL 16", "Reservations, rooms, rate plans, guest profiles")
         ContainerDb(cache, "Availability Cache", "Redis 7", "Per-property availability, recomputed on booking events")
-        ContainerQueue(bus, "Event Bus", "Kafka 3.7", "Booking lifecycle events consumed by the worker")
+        ContainerQueue(events, "booking-events", "Kafka 3.7 topic", "Booking lifecycle events consumed by the worker")
     }
 
     System_Ext(pay, "Payment Gateway", "Authorizes and captures card payments")
@@ -52,8 +58,8 @@ C4Container
     Rel(web, api, "Calls", "JSON/HTTPS")
     Rel(api, db, "Reads from and writes to", "SQL/TCP")
     Rel(api, cache, "Reads availability from", "RESP/TCP")
-    Rel(api, bus, "Publishes booking events to", "Kafka protocol")
-    Rel(bus, worker, "Delivers events to", "Kafka protocol")
+    Rel(api, events, "Publishes booking events to", "Kafka protocol")
+    Rel(events, worker, "Delivers events to", "Kafka protocol")
     Rel(worker, pay, "Captures payment via", "HTTPS")
     Rel(worker, mail, "Sends confirmations via", "HTTPS")
     Rel(worker, db, "Writes settlement state to", "SQL/TCP")
