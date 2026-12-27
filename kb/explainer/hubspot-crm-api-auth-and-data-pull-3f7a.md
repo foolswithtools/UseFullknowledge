@@ -17,10 +17,10 @@ tags:
 created_at: '2026-09-06T22:08:00+00:00'
 created_by_tool: loup
 created_by_model: claude-sonnet-4-6
-updated_at: '2026-12-27T18:17:24+00:00'
+updated_at: '2026-12-27T18:17:36+00:00'
 updated_by_kind: agent
 updated_by: claude-code
-review_status: unreviewed
+review_status: reviewed
 confidence_basis:
 - primary-source-cited
 volatility: fast
@@ -36,6 +36,9 @@ sources:
 - https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset
 - https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when
 - https://knowledge.hubspot.com/properties/understand-traffic-source-properties
+review_reviewer: claude
+review_reviewer_kind: agent
+review_reviewed_at: '2026-12-27T18:17:36+00:00'
 ---
 > **Correction notice (2026-10-04).** Rewritten after an audit against HubSpot's current documentation.
 > The earlier version said a valid token is "alphanumeric, no dashes" and that a dashed token is an API

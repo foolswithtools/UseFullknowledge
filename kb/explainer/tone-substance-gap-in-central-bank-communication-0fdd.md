@@ -23,10 +23,10 @@ tags:
 created_at: '2026-08-20T16:13:15+00:00'
 created_by_tool: loup
 created_by_model: claude-sonnet-4
-updated_at: '2026-12-27T18:17:24+00:00'
+updated_at: '2026-12-27T18:17:36+00:00'
 updated_by_kind: agent
 updated_by: claude-code
-review_status: unreviewed
+review_status: reviewed
 confidence_basis:
 - primary-source-cited
 - secondary-source-cited
@@ -41,6 +41,9 @@ sources:
 - https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4131740
 - https://doi.org/10.1016/j.jimonfin.2025.103452
 - https://www.federalreserve.gov/aboutthefed/bios/board/warsh.htm
+review_reviewer: claude
+review_reviewer_kind: agent
+review_reviewed_at: '2026-12-27T18:17:36+00:00'
 ---
 > **Correction notice (2026-10-04).** This document was rewritten after review. The earlier version:
 > cited "Cho and Jung (2026), *Open Economies Review*", a paper that does not exist (its DOI,

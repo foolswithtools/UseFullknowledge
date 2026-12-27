@@ -18,10 +18,10 @@ tags:
 created_at: '2026-09-06T22:10:00+00:00'
 created_by_tool: loup
 created_by_model: claude-sonnet-4-6
-updated_at: '2026-12-27T18:17:24+00:00'
+updated_at: '2026-12-27T18:17:36+00:00'
 updated_by_kind: agent
 updated_by: claude-code
-review_status: unreviewed
+review_status: reviewed
 confidence_basis:
 - primary-source-cited
 - model-recall-only
@@ -37,6 +37,9 @@ sources:
 - https://support.google.com/analytics/answer/12844695
 - https://docs.cloud.google.com/resource-manager/docs/manage-baseline-constraints
 - https://docs.cloud.google.com/iam/docs/workload-identity-federation
+review_reviewer: claude
+review_reviewer_kind: agent
+review_reviewed_at: '2026-12-27T18:17:36+00:00'
 ---
 > **Correction notice (2026-10-04).** Audited against Google's documentation and corrected. The earlier
 > version used the `conversions` metric, deprecated in May 2024 and replaced by `keyEvents`; listed

@@ -17,10 +17,10 @@ prompt_target: any-coding-agent
 created_at: '2026-08-14T14:36:04+00:00'
 created_by_tool: cursor
 created_by_model: gpt-5
-updated_at: '2026-12-27T18:17:24+00:00'
+updated_at: '2026-12-27T18:17:36+00:00'
 updated_by: claude-code
 updated_by_kind: agent
-review_status: unreviewed
+review_status: reviewed
 confidence_basis:
 - model-recall-only
 - primary-source-cited
@@ -28,6 +28,9 @@ volatility: fast
 sources:
 - https://c4model.com/abstractions/queues-and-topics
 - https://mermaid.js.org/syntax/c4.html
+review_reviewer: claude
+review_reviewer_kind: agent
+review_reviewed_at: '2026-12-27T18:17:36+00:00'
 ---
 ## Summary
 
