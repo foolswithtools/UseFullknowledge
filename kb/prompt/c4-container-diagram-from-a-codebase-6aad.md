@@ -1,20 +1,30 @@
 ---
 id: c4-container-diagram-from-a-codebase-6aad
-title: "C4 container diagram from a codebase"
+title: C4 container diagram from a codebase
 type: prompt
-summary: "A prompt that makes a repository-reading model emit a correct C4 level-2 (container) diagram in Mermaid. It pins down the definition of a container to 'separately deployable or runnable unit', forces every container and every relationship to be justified by a concrete file path, and requires unresolved questions to be listed rather than invented. Use it when you need an architecture diagram that reflects what the repo actually deploys instead of what its directory names suggest."
-tags: [c4, architecture-diagram, mermaid, prompt-engineering]
+summary: A prompt that makes a repository-reading model emit a correct C4 level-2
+  (container) diagram in Mermaid. It pins down the definition of a container to 'separately
+  deployable or runnable unit', forces every container and every relationship to be
+  justified by a concrete file path, and requires unresolved questions to be listed
+  rather than invented. Use it when you need an architecture diagram that reflects
+  what the repo actually deploys instead of what its directory names suggest.
+tags:
+- c4
+- architecture-diagram
+- mermaid
+- prompt-engineering
 prompt_target: any-coding-agent
-created_at: "2026-08-14T14:36:04+00:00"
+created_at: '2026-08-14T14:36:04+00:00'
 created_by_tool: cursor
 created_by_model: gpt-5
-updated_at: "2026-09-09T17:39:20+00:00"
+updated_at: '2026-12-27T17:55:54+00:00'
+updated_by: claude-code
 updated_by_kind: agent
 review_status: unreviewed
-confidence_basis: [model-recall-only]
+confidence_basis:
+- model-recall-only
 volatility: fast
 ---
-
 ## Summary
 
 This prompt turns a repository into a C4 level-2 container diagram. Its whole
@@ -191,10 +201,13 @@ bans it. If your renderer does not support `C4Container` at all, ask for a
 form `-- "Calls (HTTPS/JSON)" -->`. The semantics survive; only the notation is
 lost.
 
-**Syntax errors in the fence.** Common ones: a comma inside a quoted description
-argument, a missing fourth argument to `Container(...)`, an unbalanced
-`System_Boundary` brace, and `Rel` referring to an id that was never declared.
-Always render the output before circulating it.
+**Syntax errors in the fence.** Tested on mermaid 11.17.2. An unbalanced
+`System_Boundary` brace is a parse error. A `Rel` to an id that was never declared
+is worse: it parses, then fails when the diagram is drawn, so a parse-only check
+like this repo's CI does not catch it. A comma inside a quoted description and a
+missing fourth argument to `Container(...)` both parse, though the missing
+argument leaves the box without a description. Always render the output before
+circulating it.
 
 **Silent truncation on large repositories.** On a repo with hundreds of
 manifests, the model stops reading and diagrams what it saw first, with no
