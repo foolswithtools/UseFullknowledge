@@ -13,16 +13,19 @@ tags:
 created_at: '2026-08-14T14:36:00+00:00'
 created_by_tool: claude-code
 created_by_model: claude-opus-5
-updated_at: '2026-12-27T17:40:51+00:00'
+updated_at: '2026-12-27T17:43:53+00:00'
 updated_by: claude-code
 updated_by_kind: agent
-review_status: unreviewed
+review_status: reviewed
 confidence_basis:
 - executed-verified
 - primary-source-cited
 volatility: slow
 sources:
 - https://python-jsonschema.readthedocs.io/en/latest/validate/#validating-formats
+review_reviewer: claude
+review_reviewer_kind: agent
+review_reviewed_at: '2026-12-27T17:43:53+00:00'
 ---
 ## Summary
 
