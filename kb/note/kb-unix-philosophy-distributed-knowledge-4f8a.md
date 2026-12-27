@@ -10,7 +10,7 @@ created_by_model: claude-sonnet-4-6
 updated_at: "2026-12-27T18:40:00Z"
 updated_by_kind: agent
 review_status: unreviewed
-confidence_basis: [model-recall-with-sources]
+confidence_basis: [secondary-source-cited, model-recall-only]
 volatility: evergreen
 ---
 
@@ -124,10 +124,10 @@ The pipe is the engineering mechanism for distributed knowledge. The price syste
 
 ## Sources
 
-- McIlroy, Douglas. 1978. "Unix Time-Sharing System: Forward." Bell System Technical Journal 57(6). — original formulation of the 4 principles.
+- McIlroy, Douglas. 1978. "Unix Time-Sharing System: Foreword." Bell System Technical Journal 57(6). — original formulation of the 4 principles.
 - Raymond, Eric S. 2003. *The Art of Unix Programming*. Addison-Wesley. — 17 rules.
 - Pike, Rob. *Notes on C Programming*. — Pike's rules.
-- Gabriel, Richard P. 1989. "Lisp: Good News, Bad News, How to Win Big." — "Worse is Better." <https://www.dreamsongs.com/RPGoodNews.html>
+- Gabriel, Richard P. 1989. "Lisp: Good News, Bad News, How to Win Big." — "Worse is Better." <https://www.dreamsongs.com/WIB.html>
 - Gabriel, Richard P. (as Nickieben Bourbaki). Winter 1991-92. "Worse Is Better Is Worse." <https://www.dreamsongs.com/WorseIsBetter.html>
 - Norman, Donald A. 1981. "The Trouble with Unix: The User Interface is Horrid." Datamation 27(12): 139-150. <https://people.computing.clemson.edu/~jmarty/courses/LinuxStuff/NormanTheTroublewithUnix.ScanofDatamation1981.pdf>
 - Hayek, Friedrich A. 1945. "The Use of Knowledge in Society." American Economic Review 35(4): 519-530. — price system as distributed knowledge mechanism.
