@@ -17,13 +17,17 @@ prompt_target: any-coding-agent
 created_at: '2026-08-14T14:36:04+00:00'
 created_by_tool: cursor
 created_by_model: gpt-5
-updated_at: '2026-12-27T17:55:54+00:00'
+updated_at: '2026-12-27T18:17:24+00:00'
 updated_by: claude-code
 updated_by_kind: agent
 review_status: unreviewed
 confidence_basis:
 - model-recall-only
+- primary-source-cited
 volatility: fast
+sources:
+- https://c4model.com/abstractions/queues-and-topics
+- https://mermaid.js.org/syntax/c4.html
 ---
 ## Summary
 
@@ -48,7 +52,10 @@ I have given you access to. Read the repository before you write anything.
 A container is a **separately deployable or runnable unit that executes code or
 stores data**. Examples: a web server process, a single-page app shipped to the
 browser, a mobile app, a serverless function, a scheduled job, a database, a
-message broker, an object-storage bucket, a cache.
+message queue or topic, an object-storage bucket, a cache.
+
+Draw each queue or topic as its own container. Do not draw the message bus or
+broker that hosts them as a container: it hides which services are coupled.
 
 A container is **not**: a class, a module, a package, a layer, a source folder,
 a shared library, a git submodule, a namespace, or a design pattern. If two
@@ -106,7 +113,7 @@ C4Container
         Container(web, "Web App", "TypeScript, React", "Serves the storefront UI to the browser")
         Container(api, "Order API", "Go 1.22, chi", "Validates and persists orders")
         ContainerDb(db, "Order Store", "PostgreSQL 16", "Orders, line items, idempotency keys")
-        ContainerQueue(bus, "Event Bus", "Kafka", "order.* topics")
+        ContainerQueue(orders, "order-events", "Kafka topic", "Order lifecycle events")
     }
 
     System_Ext(psp, "Stripe", "Card authorisation and capture")
@@ -114,7 +121,7 @@ C4Container
     Rel(customer, web, "Uses", "HTTPS")
     Rel(web, api, "Calls", "HTTPS/JSON")
     Rel(api, db, "Reads from and writes to", "TCP 5432, pgx")
-    Rel(api, bus, "Publishes order events to", "Kafka protocol")
+    Rel(api, orders, "Publishes order events to", "Kafka protocol")
     Rel(api, psp, "Authorises payments via", "HTTPS/JSON")
 ```
 
@@ -125,8 +132,9 @@ Rules for the block:
   Fill the technology argument with the actual language/framework/version you
   found, not a category word.
 - Ids are short, lowercase, and unique. Names are what a human calls the thing.
-- Aim for 4-12 containers. If you have more than 15, you have almost certainly
-  decomposed a monolith into modules - re-read the deployment descriptors.
+- Aim for 4-12 containers, not counting queues and topics. If you have more than
+  15 on that count, you have almost certainly decomposed a monolith into modules -
+  re-read the deployment descriptors.
 - No styling directives, no `UpdateRelStyle`, no colours.
 
 ### 2. Evidence table
@@ -193,18 +201,25 @@ because the model has seen a thousand diagrams containing them. They will have
 `low` confidence or no evidence row at all. This is the single highest-value
 column in the evidence table.
 
-**Mermaid C4 rendering.** Mermaid's C4 support is still marked experimental and
-its layout engine ignores most positioning; wide diagrams come out cramped and
+**A message bus drawn as one box.** The C4 model
+[calls this incorrect](https://c4model.com/abstractions/queues-and-topics): one
+hub in the middle hides which producer feeds which consumer. Each queue or topic
+is the container. Expect it when the model finds one broker in the deployment
+files and stops there.
+
+**Mermaid C4 rendering.** Mermaid's
+[C4 diagrams](https://mermaid.js.org/syntax/c4.html) ignore most positioning; wide diagrams come out cramped and
 `UpdateRelStyle` behaves inconsistently across versions, which is why the prompt
 bans it. If your renderer does not support `C4Container` at all, ask for a
 `flowchart LR` with `subgraph` for the system boundary and edge labels in the
 form `-- "Calls (HTTPS/JSON)" -->`. The semantics survive; only the notation is
 lost.
 
-**Syntax errors in the fence.** Tested on mermaid 11.17.2. An unbalanced
-`System_Boundary` brace is a parse error. A `Rel` to an id that was never declared
-is worse: it parses, then fails when the diagram is drawn, so a parse-only check
-like this repo's CI does not catch it. A comma inside a quoted description and a
+**Syntax errors in the fence.** Tested on mermaid 11.17.2, 12.4.1 and 13.0.0. An
+unbalanced `System_Boundary` brace is a parse error. A `Rel` to an id that was
+never declared depends on the version. Mermaid 13 rejects it when parsing. On 11
+and 12 it parses, then fails when the diagram is drawn, so a parse-only check like
+this repo's CI, which uses Mermaid 11, does not catch it. A comma inside a quoted description and a
 missing fourth argument to `Container(...)` both parse, though the missing
 argument leaves the box without a description. Always render the output before
 circulating it.
