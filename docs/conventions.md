@@ -97,7 +97,9 @@ in JSON Schema — was tested and does not hold: flat keys express all of them v
 `if`/`then` on `type`, with better error messages.
 
 `format: date-time`, `format: uri` and `format: email` are **silent no-ops**
-here, because `jsonschema` does not enforce formats without `rfc3339-validator`.
+here, because `jsonschema` enforces no format without a `format_checker`, and
+the validator in `tools/kbtool/schema.py` passes none. `date-time` and `uri`
+would need an extra package as well.
 Every constraint in `schema/document.schema.json` is a `pattern` for that reason.
 
 ## The trust lifecycle
