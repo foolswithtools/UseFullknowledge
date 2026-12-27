@@ -12,6 +12,9 @@ updated_by_kind: agent
 review_status: unreviewed
 confidence_basis: [secondary-source-cited, model-recall-only]
 volatility: evergreen
+sources:
+    - "https://www.dreamsongs.com/WorseIsBetter.html"
+    - "https://people.computing.clemson.edu/~jmarty/courses/LinuxStuff/NormanTheTroublewithUnix.ScanofDatamation1981.pdf"
 ---
 
 ## Summary
