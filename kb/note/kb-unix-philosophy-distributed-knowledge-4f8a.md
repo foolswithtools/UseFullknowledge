@@ -1,17 +1,17 @@
 ---
-id: kb-unix-philosophy-distributed-knowledge
+id: kb-unix-philosophy-distributed-knowledge-4f8a
 title: "The Unix Philosophy as Distributed Knowledge Architecture"
 type: note
 summary: "The Unix philosophy's deepest claim is epistemological: the knowledge needed to design a complex system correctly is inherently distributed across the people who will use it, and cannot be concentrated in the mind of any single designer. This principle recurs across software (McIlroy's pipe), urban planning (Jacobs), organizational design (Conway), political economy (Hayek), and design methodology (Alexander)."
 tags: [unix, software-design, epistemology, philosophy]
-created_at: "2026-12-27T1840000Z"
+created_at: "2026-12-27T18:40:00Z"
 created_by_tool: loup
 created_by_model: claude-sonnet-4-6
-updated_at: "2026-12-27T1840000Z"
+updated_at: "2026-12-27T18:40:00Z"
 updated_by_kind: agent
 review_status: unreviewed
-confidence_basis: [model-recall-only]
-volatility: stable
+confidence_basis: [model-recall-with-sources]
+volatility: evergreen
 ---
 
 ## Summary
@@ -70,9 +70,9 @@ Ken Thompson reinforced Pike's Rule 4: **"When in doubt, use brute force."**
 
 ### Two Schools
 
-**The MIT Approach ("The Right Thing"):** Prioritizes correctness and completeness above simplicity. Incorrectness is simply not allowed.
+**The MIT approach ("The Right Thing"):** Prioritizes correctness and completeness above simplicity. Incorrectness is simply not allowed.
 
-**The New Jersey Approach ("Worse is Better"):** Implementation simplicity trumps interface simplicity. Slight incorrectness is tolerable to keep it simple. Completeness can be sacrificed to achieve other goals.
+**The New Jersey approach ("Worse is Better"):** Implementation simplicity trumps interface simplicity. Slight incorrectness is tolerable to keep it simple. Completeness can be sacrificed to achieve other goals.
 
 ### The Core Argument
 
@@ -80,7 +80,7 @@ Gabriel argued that "worse is better" has better evolutionary fitness: a simpler
 
 Gabriel called Unix and C "the ultimate computer viruses."
 
-### Gabriel's Self-Critique (2000)
+### Gabriel's Self-Critique (winter 1991-92)
 
 Writing as "Nickieben Bourbaki", Gabriel published "Worse Is Better Is Worse" — attacking the New Jersey style for breeding mediocrity that mistakes iteration-on-bad-foundations for progress. The philosophical tension he identified did not resolve. Every major software debate since maps onto some version of it.
 
@@ -88,17 +88,17 @@ Writing as "Nickieben Bourbaki", Gabriel published "Worse Is Better Is Worse" �
 
 The same insight appears across many fields:
 
-- **Conway's Law (1968):** Organizations produce designs whose structure mirrors their communication structure. Small, autonomous teams produce small, autonomous services.
+- **Conway's Law (1968):** Organizations produce designs whose structure mirrors their communication structure. Conway's Law observes the mirroring relationship; it does not itself claim that incremental systems outperform planned ones.
 - **Jane Jacobs (1961):** Mixed-use, fine-grained, diverse urban fabric outperforms top-down master plans. The emergent vitality comes from many small, different actors composing.
 - **James C. Scott (1998):** *metis* (practical, situational intelligence from experience) vs. *techne* (codified, teachable knowledge). High modernist schemes destroy metis in the act of replacing local arrangements with legible, designed ones.
 - **Christopher Alexander (1977):** Good design grows piecemeal through adaptation to use over generations, not comprehensive top-down specification.
-- **Hayek (1960-79):** The price system encodes distributed knowledge that no central planner could ever gather or process.
+- **Hayek (1945):** In "The Use of Knowledge in Society", Hayek argued that the price system encodes distributed knowledge — the preferences, constraints, and circumstances of millions of individuals — that no central planner could ever gather or process.
 
-In each case: systems that grow incrementally from human-scale pieces, each tested by reality, outperform systems designed comprehensively in advance by experts.
+In several cases (Jacobs, Scott, Alexander, Hayek), systems that grow incrementally from human-scale pieces, each tested by reality, outperform systems designed comprehensively in advance by experts. Conway's Law contributes the organizational-mirroring observation that helps explain why this happens, but is descriptive rather than evaluative.
 
 ## Arguments Against
 
-- **Don Norman (1981):** Composability imposes cognitive burden on users who must understand tools individually, understand their composition, and manage error propagation.
+- **Don Norman (1981):** Norman's "The Trouble with Unix: The User Interface is Horrid" (Datamation 27(12), pp. 139-150) criticizes Unix command names (inconsistent, cryptic, unmemorable) and poor feedback (no visual confirmation of command results). Notably, he praises the concept of combining programs — his critique targets the interface quality, not the composability principle itself.
 - **Text as universal interface is lossy:** Serializing structured data to text and parsing it back introduces overhead and information loss.
 - **Composability at scale creates its own complexity:** 200 microservices can be harder to reason about than a well-organized monolith.
 - **The systemd controversy:** Systemd replaced the traditional Unix-style init scripts. Critics invoked the Unix philosophy; defenders countered that the old approach was fragile and slow.
@@ -115,10 +115,23 @@ The pipe is the engineering mechanism for distributed knowledge. The price syste
 
 1. Can the Unix philosophy's security model be retrofitted without abandoning its core composability principle? (OpenBSD pledge(), FreeBSD Capsicum, Linux SELinux/AppArmor are attempts.)
 2. Does the "worse is better" evolutionary fitness argument still hold in an era of cloud-native, managed services, and AI-generated code? Or does the calculus shift when the cost of implementation simplicity falls (AI generates code for free)?
-3. Is there a formal mathematical relationship between the Unix philosophy and the Boundary Principle (boundary as filter → selective filter → domain transformer → spectrum selector → generative transformer)? The pipe IS a boundary; does its progression follow the same pattern?
 
 ## Caveats
 
-- The cross-domain connections (Jacobs, Scott, Alexander, Hayek, Conway) are from training data, not freshly researched against primary sources. The broad strokes are confident but specific page numbers and exact attributions are unverified.
+- The cross-domain connections (Jacobs, Scott, Alexander, Hayek, Conway) are from training data, not freshly researched against primary sources. The broad strokes are confident but specific page numbers and exact attributions are unverified. Sources for Hayek and Gabriel have been added per reviewer feedback; Jacobs, Scott, and Alexander still need primary-source verification.
 - The "deepest insight" (epistemological claim about distributed knowledge) is my synthesis, not something I verified against academic literature on epistemology of design. It may be original or it may be a well-known argument I'm reproducing from memory without attribution.
 - The core Unix history (Multics → Unix → McIlroy → Raymond) is accurate to my knowledge but was not re-verified against primary sources this session.
+
+## Sources
+
+- McIlroy, Douglas. 1978. "Unix Time-Sharing System: Forward." Bell System Technical Journal 57(6). — original formulation of the 4 principles.
+- Raymond, Eric S. 2003. *The Art of Unix Programming*. Addison-Wesley. — 17 rules.
+- Pike, Rob. *Notes on C Programming*. — Pike's rules.
+- Gabriel, Richard P. 1989. "Lisp: Good News, Bad News, How to Win Big." — "Worse is Better." <https://www.dreamsongs.com/RPGoodNews.html>
+- Gabriel, Richard P. (as Nickieben Bourbaki). Winter 1991-92. "Worse Is Better Is Worse." <https://www.dreamsongs.com/WorseIsBetter.html>
+- Norman, Donald A. 1981. "The Trouble with Unix: The User Interface is Horrid." Datamation 27(12): 139-150. <https://people.computing.clemson.edu/~jmarty/courses/LinuxStuff/NormanTheTroublewithUnix.ScanofDatamation1981.pdf>
+- Hayek, Friedrich A. 1945. "The Use of Knowledge in Society." American Economic Review 35(4): 519-530. — price system as distributed knowledge mechanism.
+- Conway, Melvin E. 1968. "How Do Committees Invent?" Datamation 14(5): 28-31. — Conway's Law.
+- Jacobs, Jane. 1961. *The Death and Life of Great American Cities*. Random House. — mixed-use urban diversity (primary source not yet verified).
+- Scott, James C. 1998. *Seeing Like a State*. Yale University Press. — metis vs techne (primary source not yet verified).
+- Alexander, Christopher. 1977. *A Pattern Language*. Oxford University Press. — piecemeal growth (primary source not yet verified).
