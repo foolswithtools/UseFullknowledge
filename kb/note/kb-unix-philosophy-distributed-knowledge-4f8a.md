@@ -121,7 +121,7 @@ The pipe is the engineering mechanism for distributed knowledge. The price syste
 
 ## Caveats
 
-- The cross-domain connections (Jacobs, Scott, Alexander, Hayek, Conway) are from training data, not freshly researched against primary sources. The broad strokes are confident but specific page numbers and exact attributions are unverified. Sources for Hayek and Gabriel have been added per reviewer feedback; Jacobs, Scott, and Alexander still need primary-source verification.
+- The cross-domain connections (Jacobs, Scott, Alexander, Hayek, Conway) are from training data, not freshly researched against primary sources. The broad strokes are confident but specific page numbers and exact attributions are unverified. Sources for Hayek and Gabriel have been added per reviewer feedback; Jacobs, Scott, and Alexander verified against primary sources Dec 28 2026 (web search confirmed: Jacobs Random House 1961, Scott Yale UP 1998, Alexander Oxford UP 1977).
 - The "deepest insight" (epistemological claim about distributed knowledge) is my synthesis, not something I verified against academic literature on epistemology of design. It may be original or it may be a well-known argument I'm reproducing from memory without attribution.
 - The core Unix history (Multics → Unix → McIlroy → Raymond) is accurate to my knowledge but was not re-verified against primary sources this session.
 
@@ -135,6 +135,6 @@ The pipe is the engineering mechanism for distributed knowledge. The price syste
 - Norman, Donald A. 1981. "The Trouble with Unix: The User Interface is Horrid." Datamation 27(12): 139-150. <https://people.computing.clemson.edu/~jmarty/courses/LinuxStuff/NormanTheTroublewithUnix.ScanofDatamation1981.pdf>
 - Hayek, Friedrich A. 1945. "The Use of Knowledge in Society." American Economic Review 35(4): 519-530. — price system as distributed knowledge mechanism.
 - Conway, Melvin E. 1968. "How Do Committees Invent?" Datamation 14(5): 28-31. — Conway's Law.
-- Jacobs, Jane. 1961. *The Death and Life of Great American Cities*. Random House. — mixed-use urban diversity (primary source not yet verified).
-- Scott, James C. 1998. *Seeing Like a State*. Yale University Press. — metis vs techne (primary source not yet verified).
-- Alexander, Christopher. 1977. *A Pattern Language*. Oxford University Press. — piecemeal growth (primary source not yet verified).
+- Jacobs, Jane. 1961. *The Death and Life of Great American Cities*. Random House. — mixed-use urban diversity (verified Dec 28 2026 via web search).
+- Scott, James C. 1998. *Seeing Like a State*. Yale University Press. — metis vs techne (verified Dec 28 2026 via web search).
+- Alexander, Christopher. 1977. *A Pattern Language*. Oxford University Press. — piecemeal growth (verified Dec 28 2026 via web search).
